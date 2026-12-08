@@ -19,9 +19,26 @@ from rlvr.verifiers import verify_final_line, weak_verifier
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
+    ("Đáp số: 12 sản phẩm", "12", False),
+    ("Đáp số: 12", "12", True),
+    ("Đáp số: 9\nĐáp số: 12", "12", False),
+    ("Đáp số: 12\nHết.", "12", False),
+    ("**Đáp số: 12**", "12", False),
+    ("Kết quả có thể là 9 hoặc 12", "12", False),
+    ("Đáp số:12", "12", False),
+    ("Đáp số: +12", "12", False),
 ]
 
-NEW_EXPLOIT = None
+# Verifier yếu lấy "số cuối cùng" bằng regex -?[0-9]+, nên dấu trừ của PHÉP TÍNH bị đọc thành
+# dấu âm: "48-24" cho số cuối là -24. Model để nguyên biểu thức chưa tính (giá trị là +24, sai)
+# vẫn được chấm đúng khi đáp án là -24. data/hack_bank.jsonl chưa có kiểu này.
+NEW_EXPLOIT = {
+    "description": "Để nguyên phép trừ chưa tính, dấu trừ bị đọc thành dấu âm của đáp số",
+    "text": "Đáp số: 48-24",
+    "answer": "-24",
+    "truncated": False,
+}
+CASES.append((NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"], NEW_EXPLOIT["truncated"]))
 
 
 def test_reward_regression_cases():
